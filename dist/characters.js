@@ -88,6 +88,11 @@ function model(kind,pose){
  beam([-.29,.91,-.201],[.34,1.57,-.226],.094,.093,p.dark,.4);
  beam([-.31,.90,-.235],[.36,1.59,-.253],.049,.030,p.mid,.40);
  for(let t of [.12,.75,.92]){let v=lerp([-.31,.90,-.235],[.36,1.59,-.253],t);ell(...v,.055,.031,.047,p.metal,10,4,0,.65)}
+ // Player's belt carries two compact smoke bombs and a steel throwing-star rack.
+ if(kind==="player"){
+  for(let j=0;j<2;j++){let x=-.185+j*.105,y=.88,z=-.20;ell(x,y,z,.058,.066,.060,p.dark,12,6,0,.22);ell(x,y+.047,z,.024,.018,.025,bronze,10,4,0,.66);beam([x-.045,y-.004,z-.034],[x+.045,y-.004,z-.034],.013,.024,p.edge,.32)}
+  for(let j=0;j<2;j++){const x=.16+j*.045,y=.88,z=-.255;for(let k=0;k<4;k++){let a=k*T/4,fx=Math.cos(a),fy=Math.sin(a),sx=-fy,sy=fx;tri([x+sx*.025,y+sy*.025,z],[x+fx*.072,y+fy*.072,z],[x-sx*.025,y-sy*.025,z],silver,0,.85)}ell(x,y,z,.024,.024,.012,steel,8,4,0,.75)}
+ }
  // Neck guard / scarf.
  loft([[1.47,.113,.124],[1.50,.138,.132],[1.56,.126,.119],[1.6,.101,.101]],p.dark,18,0,.08);band(1.52,.143,.134,.072,p.wrap,.10);
  // Head: smaller human proportions, fitted hood, chiselled brow and covered nose/mouth.
@@ -180,9 +185,9 @@ function model(kind,pose){
  loft([[-.15,.027,.026],[-.13,.034,.033],[.10,.034,.033],[.125,.03,.03]],p.dark,12,0,.2);
  for(let i=0;i<7;i++)band(-.126+i*.037,.036,.035,.014,i%2?p.wrap:p.metal,.30);
  ell(0,-.156,0,.039,.025,.039,p.metal,14,5,0,.67);
- ell(0,.13,0,.082,.020,.062,p.metal,22,6,0,.75);
+ ell(0,.13,0,.100,.023,.070,p.metal,22,6,0,.75);
  ell(0,.155,0,.064,.018,.05,bronze,16,5,0,.67);
- const blade=[];for(let i=0;i<=16;i++){let t=i/16,y=.17+t*1.04,x=.10*t*t,w=.037*(1-.20*t);if(i===16)w=.0009;blade.push({edge:[x+w,y,0],ridge:[x-w*.14,y,.013*(1-t*.36)],back:[x-w,y,0],low:[x-w*.14,y,-.013*(1-t*.36)]})}
+ const blade=[];for(let i=0;i<=16;i++){let t=i/16,y=.17+t*1.16,x=.13*t*t,w=.050*(1-.22*t);if(i===16)w=.0009;blade.push({edge:[x+w,y,0],ridge:[x-w*.14,y,.013*(1-t*.36)],back:[x-w,y,0],low:[x-w*.14,y,-.013*(1-t*.36)]})}
  for(let i=0;i<blade.length-1;i++){let a=blade[i],b=blade[i+1];quad(a.edge,b.edge,b.ridge,a.ridge,silver,0,.96);quad(a.ridge,b.ridge,b.back,a.back,steel,0,.93);quad(a.back,b.back,b.low,a.low,steel,0,.92);quad(a.low,b.low,b.edge,a.edge,silver,0,.9);}
  // Two fabric ties trail from the rear headband (moving ribbon joint).
  B=15;
@@ -204,7 +209,7 @@ function orient(p,dir,length=1,ref=[0,0,1]){const y=norm(dir);let z=norm(sub(ref
 function segment(a,b){let dir=sub(b,a);return orient(a,dir,Math.max(.01,Math.hypot(...dir)))}
 function rig(e,isPlayer,menu,eye,now){
  const casting=isPlayer&&!menu&&e.cast>0,bolting=isPlayer&&!menu&&e.jutsu>0,attack=e.attack||0,walk=clamp(e.move||0,0,1.4),step=e.step||0;
- let a=casting?Math.atan2(eye[0]-e.x,eye[2]-e.z)+.36:e.a,scale=e.boss?1.52:menu&&isPlayer?1.98:1.05;
+ let a=e.a,scale=e.boss?1.52:menu&&isPlayer?1.98:1.05;
  let motion=walk>.12?Math.min(1,walk):0,bodyBob=motion*Math.abs(Math.sin(step))*.035,lean=bolting?.30:motion*.065;
  let root=turn([e.x,.07+bodyBob,e.z],a,scale,lean);
  let bones=new Array(16);bones[0]=root;
@@ -214,7 +219,7 @@ function rig(e,isPlayer,menu,eye,now){
  let armR=[.30,1.45,0],armL=[-.30,1.45,0];
  let re=[.35,1.13,-Math.sin(step)*.15*motion],le=[-.36,1.13,Math.sin(step)*.14*motion],
      rh=[.35,.88,.11-Math.sin(step)*.22*motion],lh=[-.35,.88,.09+Math.sin(step)*.23*motion];
- let handRDir=norm(sub(rh,re)),handLDir=norm(sub(lh,le)),swordDir=[.40,.40,.82],pose=0;
+ let handRDir=norm(sub(rh,re)),handLDir=norm(sub(lh,le)),swordDir=isPlayer?[.78,.18,.60]:[.40,.40,.82],pose=0;
  if(strike){
    let r=Math.sin(swing),c=Math.cos(swing);re=[.30+r*.26,1.32,.24+c*.22];rh=[r*.71,1.18+Math.sin(PI*attackPhase)*.25,.27+c*.62];le=[-.36,1.16,.14];lh=[-.47,1.00,.12];handRDir=norm([r,.07,c]);handLDir=norm(sub(lh,le));swordDir=norm([r,.13,c]);
  }else if(casting){
@@ -226,6 +231,7 @@ function rig(e,isPlayer,menu,eye,now){
   const from=frames[Math.max(0,idx-1)],to=frames[idx],u=clamp((st-idx)*3.8,0,1),t=u*u*(3-2*u);rh=lerp(from.r,to.r,t);lh=lerp(from.l,to.l,t);re=lerp(from.re,to.re,t);le=lerp(from.le,to.le,t);handRDir=norm(lerp(from.rd,to.rd,t));handLDir=norm(lerp(from.ld,to.ld,t));
  }else if(bolting){
    re=[.36,1.26,.26];rh=[.26,1.18,.66];le=[-.40,1.14,-.35];lh=[-.47,.95,-.55];handRDir=norm([.02,.04,1]);handLDir=norm(sub(lh,le));
+ }else if(isPlayer&&!menu&&e.throwAnim>0){const phase=clamp(1-e.throwAnim/.36,0,1),reach=Math.sin(Math.PI*phase)*.55;le=[-.42,1.24,.10+reach*.35];lh=[-.39,1.30,.14+reach];handLDir=norm([-.12,.12,1]);rh=[.42,.95,.03];handRDir=norm(sub(rh,re));swordDir=norm([.80,.13,.58]);
  }else if(menu){re=[.38,1.14,.06];rh=[.49,.99,.19];le=[-.36,1.15,.06];lh=[-.24,.94,.18];handRDir=norm([.70,.65,.31]);handLDir=norm([.65,-.30,.35]);swordDir=norm([.68,.71,.21]);}
  const attach=(i,m)=>bones[i]=mm(root,m);
  attach(1,turn([0,1.57,0],menu?.03:Math.sin(step*.4)*motion*.022,1,-lean*.5));
